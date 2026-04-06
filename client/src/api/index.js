@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_ENDPOINT = 'http://localhost:8080';
+const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT;
 
 export const fetchPosts = async () => {
   return await axios.get(API_ENDPOINT);

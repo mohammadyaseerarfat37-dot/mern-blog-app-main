@@ -17,127 +17,151 @@ import {
   Input,
   FormControl,
   FormLabel,
+  FormErrorMessage,
+  VStack,
+  Box,
+  Text,
 } from '@chakra-ui/react';
-
 import { createPost } from '../redux/reducers/post';
 
 const categories = ['Frontend', 'Backend', 'Mobile', 'React', 'Vue', 'JavaScript', 'Fun', 'Gaming'];
 
 const AddPostForm = ({ isOpen, onClose }) => {
   const [file, setFile] = useState(null);
-
-  const { register, formState: { errors }, control, handleSubmit } = useForm();
-
   const dispatch = useDispatch();
+  const {
+    register,
+    formState: { errors, isSubmitting },
+    control,
+    handleSubmit,
+    reset,
+  } = useForm();
 
-  const onSubmit = data => {
+  const onSubmit = async (data) => {
     try {
-      dispatch(createPost({ ...data, image: file }));
+      await dispatch(createPost({ ...data, image: file }));
       toast.success('Blog successfully added!');
-      clearForm();
+      handleClose();
     } catch (error) {
-      toast.error(error);
+      toast.error(error.message || 'Something went wrong');
     }
   };
 
-  const clearForm = () => {
-    onClose();
+  const handleClose = () => {
+    reset();
     setFile(null);
+    onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader>Add New Post</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody pb={6}>
-          <form noValidate autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
-            <FormControl isInvalid={errors.title} minH={'100px'}>
-              <FormLabel>Title</FormLabel>
-              <Input
-                id="title"
-                label="Başlık"
-                name="title"
-                {...register("title", {
-                  required: "This field is required.",
-                })}
-              />
-              {errors.title && <p className="validation__error">{errors.title.message}</p>}
-            </FormControl>
+    <Modal isOpen={isOpen} onClose={handleClose} size="xl">
+      <ModalOverlay backdropFilter="blur(10px)" />
+      <ModalContent borderRadius="2xl" overflow="hidden">
+        <ModalHeader borderBottom="1px solid" borderColor="whiteAlpha.100" py={6}>
+          <VStack align="flex-start" spacing={1}>
+            <Text fontSize="2xl" fontWeight="800" fontFamily="heading">Create New Story</Text>
+            <Text fontSize="sm" fontWeight="normal" color="gray.500">Share your thoughts with the world.</Text>
+          </VStack>
+        </ModalHeader>
+        <ModalCloseButton mt={4} />
+        
+        <ModalBody py={8}>
+          <form id="add-post-form" onSubmit={handleSubmit(onSubmit)}>
+            <VStack spacing={6}>
+              <FormControl isInvalid={errors.title}>
+                <FormLabel fontWeight="600">Title</FormLabel>
+                <Input
+                  placeholder="Give your story a catchy title"
+                  {...register("title", { required: "Title is required" })}
+                />
+                <FormErrorMessage>{errors.title?.message}</FormErrorMessage>
+              </FormControl>
 
-            <FormControl isInvalid={errors.subtitle} minH={'100px'}>
-              <FormLabel>Subtitle</FormLabel>
-              <Input
-                id="subtitle"
-                label="Alt Başlık"
-                name="subtitle"
-                {...register("subtitle", {
-                  required: "This field is required.",
-                })}
-              />
-              {errors.subtitle && <p className="validation__error">{errors.subtitle.message}</p>}
-            </FormControl>
-			
-			<FormControl isInvalid={errors.author} minH={'100px'}>
-              <FormLabel>Author</FormLabel>
-              <Input
-                id="author"
-                label="Author"
-                name="author"
-                {...register("author", {
-                  required: "This field is required.",
-                })}
-              />
-              {errors.author && <p className="validation__error">{errors.author.message}</p>}
-            </FormControl>
+              <FormControl isInvalid={errors.subtitle}>
+                <FormLabel fontWeight="600">Subtitle</FormLabel>
+                <Input
+                  placeholder="A brief summary or hook"
+                  {...register("subtitle", { required: "Subtitle is required" })}
+                />
+                <FormErrorMessage>{errors.subtitle?.message}</FormErrorMessage>
+              </FormControl>
 
-            <FormControl minH={'100px'}>
-              <FormLabel>Category</FormLabel>
-              <Controller
-                as={
-                  <Select placeholder="Choose Category">
-                    {categories.map((category, i) => (
-                      <option key={i} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </Select>
-                }
-                name="tag"
-                control={control}
-                defaultValue={categories[0]}
-              />
-            </FormControl>
-            <FormControl isInvalid={errors.content} minH={'100px'}>
-              <FormLabel>Content</FormLabel>
-              <Textarea
-                id="content"
-                label="İçerik"
-                name="content"
-                {...register("content", {
-                  required: "This field is required.",
-                  minLength: {
-                    message: "Content must contain at least 50 characters or more.",
-                    value: 50,
-                  },
-                })}
-              />
-              {errors.content && <p className="validation__error">{errors.content.message}</p>}
-            </FormControl>
+              <FormControl isInvalid={errors.author}>
+                <FormLabel fontWeight="600">Author Name</FormLabel>
+                <Input
+                  placeholder="Who's writing this?"
+                  {...register("author", { required: "Author name is required" })}
+                />
+                <FormErrorMessage>{errors.author?.message}</FormErrorMessage>
+              </FormControl>
 
-            <FormControl mt={4}>
-              <FileBase64 multiple={false} onDone={({ base64 }) => setFile(base64)} />
-            </FormControl>
+              <FormControl>
+                <FormLabel fontWeight="600">Category Tag</FormLabel>
+                <Controller
+                  name="tag"
+                  control={control}
+                  defaultValue={categories[0]}
+                  render={({ field }) => (
+                    <Select {...field}>
+                      {categories.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
 
-            <ModalFooter pr={0}>
-              <Button colorScheme="blue" mr={3} onClick={() => handleSubmit(onSubmit)()}>
-                Save
-              </Button>
-              <Button onClick={onClose}>Cancel</Button>
-            </ModalFooter>
+              <FormControl isInvalid={errors.content}>
+                <FormLabel fontWeight="600">Content</FormLabel>
+                <Textarea
+                  placeholder="Tell your story..."
+                  minH="200px"
+                  {...register("content", {
+                    required: "Content is required",
+                    minLength: { value: 50, message: "At least 50 characters please" }
+                  })}
+                />
+                <FormErrorMessage>{errors.content?.message}</FormErrorMessage>
+              </FormControl>
+
+              <FormControl>
+                <FormLabel fontWeight="600">Cover Image</FormLabel>
+                <Box
+                  p={4}
+                  border="2px dashed"
+                  borderColor="whiteAlpha.200"
+                  borderRadius="xl"
+                  textAlign="center"
+                  _hover={{ borderColor: 'brand.400' }}
+                  transition="0.2s"
+                >
+                  <FileBase64
+                    multiple={false}
+                    onDone={({ base64 }) => setFile(base64)}
+                  />
+                  {file && (
+                    <Text mt={2} fontSize="xs" color="green.400">✓ Image selected</Text>
+                  )}
+                </Box>
+              </FormControl>
+            </VStack>
           </form>
         </ModalBody>
+
+        <ModalFooter bg="whiteAlpha.50" py={6}>
+          <Button variant="ghost" mr={3} onClick={handleClose}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="add-post-form"
+            colorScheme="brand"
+            isLoading={isSubmitting}
+            px={8}
+          >
+            Publish Story
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
   );

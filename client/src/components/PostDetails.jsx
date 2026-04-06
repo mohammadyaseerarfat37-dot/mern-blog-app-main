@@ -6,7 +6,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import EditPostForm from './EditPostForm.jsx';
 import Loader from './Loader.jsx';
-import { Flex, Box, Image, chakra, Spacer, Link, Button, Heading, Text } from '@chakra-ui/react';
+import { Flex, Box, Image, chakra, Spacer, Link, Button, Heading, Text, useDisclosure, Container } from '@chakra-ui/react';
 import { EditIcon, DeleteIcon } from '@chakra-ui/icons';
 
 const PostDetails = () => {
@@ -15,15 +15,7 @@ const PostDetails = () => {
   const dispatch = useDispatch();
   const currentPosts = useSelector(state => state.posts);
   const { currentPost, loading, error } = currentPosts;
-  const [editMode, setEditMode] = useState(false);
-
-  const openEditMode = () => {
-    setEditMode(true);
-  };
-
-  const closeEditMode = () => {
-    setEditMode(false);
-  };
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   const convertRelativeTime = date => {
     return dayjs(date).format('LL');
@@ -49,84 +41,85 @@ const PostDetails = () => {
 
   return (
     <>
+      <EditPostForm post={currentPost} isOpen={isOpen} onClose={onClose} />
       {loading ? (
         <Loader />
       ) : (
-        <div>
-          {error && <p>{error}</p>}
-          {editMode ? (
-            <EditPostForm post={currentPost} closeEditMode={closeEditMode} />
-          ) : (
-            <Flex maxW="900px" mx="auto" align="center" justify="center" px={5}>
-              <Box w="100%" py={5}>
-                <Box py={6}>
-                  <Heading as="h1" size="xl" color={('gray.600', 'gray.100')}>
-                    {currentPost?.title}
-                  </Heading>
-                  <Heading
-                    as="h2"
-                    fontWeight="normal"
-                    size="sm"
-                    mt={2}
-                    fontStyle="italic"
-                    color={('gray.600', 'gray.400')}
-                  >
-                    {currentPost?.subtitle}
-                  </Heading>
+        <Container maxW="container.md" py={10}>
+          {error && <Text color="red.500">{error}</Text>}
+          {currentPost && (
+            <Box>
+              <Box py={6}>
+                <Heading as="h1" size="xl">
+                  {currentPost?.title}
+                </Heading>
+                <Heading
+                  as="h2"
+                  fontWeight="normal"
+                  size="sm"
+                  mt={2}
+                  fontStyle="italic"
+                  color="gray.500"
+                >
+                  {currentPost?.subtitle}
+                </Heading>
 
-                  <Box my={6}>
-                    <Flex align="center">
-                      <Flex align="center" justify="between">
-                        <Image
-                          h={10}
-                          fit="cover"
-                          rounded="full"
-                          src="https://source.unsplash.com/random/48x48"
-                          alt="Avatar"
-                        />
-                        <Flex align="flex-start" direction="column">
-                          <Link mx={3} fontWeight="bold" color={('blue.600', 'brand.200')}>
-                            {currentPost?.author}
-                          </Link>
-                          <chakra.span mx={3} fontSize="sm" color={('gray.600', 'whiteAlpha.600')}>
-                            {convertRelativeTime(currentPost?.createdAt)}
-                          </chakra.span>
-                        </Flex>
-                      </Flex>
+                <Box my={6}>
+                  <Flex align="center">
+                    <HStack spacing={3}>
+                      <Image
+                        h={10}
+                        w={10}
+                        fit="cover"
+                        rounded="full"
+                        src={`https://ui-avatars.com/api/?name=${currentPost?.author}&background=random`}
+                        alt="Avatar"
+                      />
+                      <Box>
+                        <Text fontWeight="bold" fontSize="sm">
+                          {currentPost?.author}
+                        </Text>
+                        <Text fontSize="xs" color="gray.500">
+                          {convertRelativeTime(currentPost?.createdAt)}
+                        </Text>
+                      </Box>
+                    </HStack>
 
-                      <Spacer />
+                    <Spacer />
 
-                      <Button colorScheme="blue" mr={3} onClick={openEditMode}>
+                    <HStack spacing={2}>
+                      <Button colorScheme="brand" variant="ghost" onClick={onOpen}>
                         <EditIcon />
                       </Button>
-                      <Button onClick={removePost} colorScheme="red">
+                      <Button onClick={removePost} colorScheme="red" variant="ghost">
                         <DeleteIcon />
                       </Button>
-                    </Flex>
-                  </Box>
-
-                  <figure style={{ marginBottom: '2rem' }}>
-                    <Image
-                      w="100%"
-                      borderRadius="md"
-                      src={currentPost?.image || 'https://loremflickr.com/1280/720'}
-                      alt={currentPost?.tag}
-                    />
-                    <figcaption style={{ textAlign: 'center', color: '#afacac', fontSize: '0.9rem' }}>
-                      Photo by Lopez Robin on Unsplash
-                    </figcaption>
-                  </figure>
-                  <Text mt={4} fontSize="lg" color={('gray.400', 'gray.300')}>
-                    {currentPost?.content}
-                  </Text>
+                    </HStack>
+                  </Flex>
                 </Box>
+
+                <figure style={{ marginBottom: '2rem' }}>
+                  <Image
+                    w="100%"
+                    borderRadius="2xl"
+                    src={currentPost?.image || 'https://loremflickr.com/1280/720'}
+                    alt={currentPost?.tag}
+                    shadow="2xl"
+                  />
+                </figure>
+                <Text mt={4} fontSize="lg" lineHeight="tall">
+                  {currentPost?.content}
+                </Text>
               </Box>
-            </Flex>
+            </Box>
           )}
-        </div>
+        </Container>
       )}
     </>
   );
 };
+
+// Helper for HStack which I used but didn't import
+import { HStack } from '@chakra-ui/react';
 
 export default PostDetails;
