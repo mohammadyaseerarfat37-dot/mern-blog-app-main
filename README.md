@@ -1,10 +1,6 @@
-# MERN Stack Blog Application - Redesign 2.0
+# MERN Stack Blog Application -
 
 A modern, high-performance blog application built on the MERN stack (MongoDB, Express, React, Node.js). This version features a complete UI/UX overhaul with a premium "Midnight/Glassmorphism" aesthetic and a centralized Management Dashboard.
-
-<div align="center">
-  <img alt="Midnight Theme Hero" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=2000" width="100%" />
-</div>
 
 ## ✨ Key Features & Redesign Highlights
 -   **Premium Visual Experience**: Deep-midnight dark mode with glassmorphic elements and vibrant indigo accents.
